@@ -6,8 +6,10 @@ On the printer it shows as **3.14.1.M1** (boot screen and *Support* menu). Slice
 
 ## Changes
 
-### Bed heating in a cold room no longer raises a false "MINTEMP BED" error
+### Heating in a cold room no longer raises a false "MINTEMP" error (bed and nozzle)
 The MK2.5S has no ambient thermistor, so stock firmware raises *MINTEMP BED* (which suggests a thermistor or wiring fault) if the bed hasn't passed 30 °C within 50 s of starting to heat. In a cold room a healthy bed can be slower than that. This build allows **150 s** (`BED_MINTEMP_DELAY` in the MK2.5S variant files). A disconnected thermistor is still detected: the reading doesn't rise, so the preheat check trips after about 2 minutes, and once the bed has been above 35 °C the MINTEMP check is immediate again.
+
+The nozzle has the same check with a 15 s limit (it must pass 35 °C in that time). This build allows **45 s** (`HEATER_MINTEMP_DELAY`). An open nozzle thermistor still trips *MINTEMP* when the 45 s run out; the heater block only gets warm in that time.
 
 ### Auto retract after print (`M1705`)
 Ported in simplified form from Prusa's newer firmware ([Prusa-Firmware-Buddy](https://github.com/prusa3d/Prusa-Firmware-Buddy)). When an SD print finishes or a print is stopped from the LCD, the filament is retracted **8 mm** so the nozzle doesn't ooze while the printer idles or preheats for the next print. It is pushed back automatically before the next print's first extrusion. The state is saved in EEPROM, so it survives a power-off.

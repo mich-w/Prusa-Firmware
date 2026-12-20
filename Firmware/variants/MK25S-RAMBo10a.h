@@ -164,7 +164,10 @@
 
 // Mintemps
 #define HEATER_0_MINTEMP 30
-#define HEATER_MINTEMP_DELAY 15000                // [ms] ! if changed, check maximal allowed value @ ShortTimer
+// Time the nozzle may take to climb above HEATER_0_MINTEMP (+hysteresis) after heating starts before a MINTEMP error.
+// Raised from 15 s so a nozzle starting from a cold room is not mistaken for a broken thermistor; an open
+// thermistor still trips MINTEMP once this delay ends (the heater block only gets warm, not hot, in 45 s).
+#define HEATER_MINTEMP_DELAY 45000                // [ms] ! if changed, check maximal allowed value @ ShortTimer
 #if HEATER_MINTEMP_DELAY>USHRT_MAX
 #error "Check maximal allowed value @ ShortTimer (see HEATER_MINTEMP_DELAY definition)"
 #endif
