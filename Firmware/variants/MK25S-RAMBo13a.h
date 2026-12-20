@@ -170,10 +170,10 @@
 #error "Check maximal allowed value @ ShortTimer (see HEATER_MINTEMP_DELAY definition)"
 #endif
 #define BED_MINTEMP 30
-#define BED_MINTEMP_DELAY 50000                   // [ms] ! if changed, check maximal allowed value @ ShortTimer
-#if BED_MINTEMP_DELAY>USHRT_MAX
-#error "Check maximal allowed value @ ShortTimer (see BED_MINTEMP_DELAY definition)"
-#endif
+// Time the bed may take to climb above BED_MINTEMP (+hysteresis) after heating starts before a MINTEMP BED error.
+// Raised from 50 s so a bed in a cold room is not mistaken for a broken thermistor; a disconnected
+// thermistor is still caught by the preheat runaway check (no temperature rise) and by MINTEMP afterwards.
+#define BED_MINTEMP_DELAY 150000ul                // [ms] uses a LongTimer
 #define SUPERPINDA_SUPPORT
 #define PINDA_MINTEMP 30 //The miniRAMBo thermistor readings below 30°C aren't very accurate
 #define PINDA_TEMP_COMP //Used to enable SuperPINDA toggle menu/function

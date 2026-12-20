@@ -1990,7 +1990,7 @@ static void check_min_temp_raw()
     static bool bCheckingOnHeater = false; // state variable, which allows to short no-checking delay (is set, when temperature is (first time) over heaterMintemp)
     static bool bCheckingOnBed    = false; // state variable, which allows to short no-checking delay (is set, when temperature is (first time) over bedMintemp)
     static ShortTimer oTimer4minTempHeater;
-    static ShortTimer oTimer4minTempBed;
+    static LongTimer oTimer4minTempBed; // LongTimer: BED_MINTEMP_DELAY may exceed 65.5 s (cold room)
 
 #ifdef AMBIENT_THERMISTOR
 #ifdef AMBIENT_MINTEMP
