@@ -1,3 +1,46 @@
+# MK2.5S community build (branch `mk25s-custom`)
+
+This is an **unofficial, community-modified** build of the Prusa MK3 firmware for the **Original Prusa i3 MK2.5S**. It is not made or supported by Prusa Research. It is based on the current upstream `MK3` branch (3.14.1 plus unreleased upstream fixes) with the changes below. Status: early, not yet widely tested. Use it at your own risk.
+
+On the printer it shows as **3.14.1.M1** (boot screen and *Support* menu). Slicers and print hosts still see plain `3.14.1` (`M115`, `M862.4`), so version checks behave as with stock firmware.
+
+## Changes
+
+### Bed heating in a cold room no longer raises a false "MINTEMP BED" error
+The MK2.5S has no ambient thermistor, so stock firmware raises *MINTEMP BED* (which suggests a thermistor or wiring fault) if the bed hasn't passed 30 °C within 50 s of starting to heat. In a cold room a healthy bed can be slower than that. This build allows **150 s** (`BED_MINTEMP_DELAY` in the MK2.5S variant files). A disconnected thermistor is still detected: the reading doesn't rise, so the preheat check trips after about 2 minutes, and once the bed has been above 35 °C the MINTEMP check is immediate again.
+
+### Auto retract after print (`M1705`)
+Ported in simplified form from Prusa's newer firmware ([Prusa-Firmware-Buddy](https://github.com/prusa3d/Prusa-Firmware-Buddy)). When an SD print finishes or a print is stopped from the LCD, the filament is retracted **8 mm** so the nozzle doesn't ooze while the printer idles or preheats for the next print. It is pushed back automatically before the next print's first extrusion. The state is saved in EEPROM, so it survives a power-off.
+
+- **Settings → Auto retract [On/Off]** (on by default).
+- **Prints from OctoPrint/PrusaLink:** add `M1705` to your end G-code, before `M104 S0`.
+- **When it's skipped:** if the nozzle is already below 175 °C (it never reheats), on a thermal error, or with the MMU enabled.
+- **Loading/unloading:** loading or unloading filament resets the retracted state, and a manual extrusion from the LCD pushes the filament back first.
+- **Flexible filament (TPU):** the firmware can't detect it, so switch Auto retract off before printing it.
+- **Tuning:** `AUTO_RETRACT_LENGTH` and the speeds are in `Firmware/variants/MK25S-RAMBo13a.h` / `MK25S-RAMBo10a.h`. 8 mm keeps the filament tip in the hot zone of the V6-style hotend, so it can't solidify in the heatbreak.
+
+### Custom version tag
+`FW_CUSTOM_TAG` (CMake option, default `M1`) adds `.M1` to the displayed version and to the hex file names. Build with `-DFW_CUSTOM_TAG=` to remove it.
+
+## Flashing
+Use the hex for your board: almost every MK2.5S has a **RAMBo mini 1.3a** (`MK25S-RAMBo13a_…hex`). `MK25S-RAMBo10a` is for very early boards. Multi-language files (e.g. `…_en-pl.hex`) contain English plus one other language.
+
+1. Disconnect OctoPrint/PrusaLink or anything else using the printer's USB port.
+2. In PrusaSlicer: **Configuration → Flash printer firmware**, then select the hex and the serial port, and click **Flash!**
+3. Calibration and settings are kept. Check that **Settings → Auto retract** exists, then run **First layer calibration** once.
+
+To go back, flash the official firmware from [Prusa Drivers](https://www.prusa3d.com/drivers/) the same way.
+
+## Building
+Follow the [Build](#build) instructions below, for example:
+
+    ./utils/bootstrap.py
+    mkdir build && cd build
+    cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=../cmake/AvrGcc.cmake
+    ninja MK25S-RAMBo13a_ENGLISH MK25S-RAMBo13a_en-pl
+
+---
+
 # Prusa Firmware MK3
 
 This repository contains the source code and the development versions of the firmware running on the [Original Prusa i3](https://prusa3d.com/) MK3S/MK3/MK2.5S/MK2.5 line of printers.
