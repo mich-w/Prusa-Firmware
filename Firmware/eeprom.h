@@ -417,6 +417,9 @@ static_assert(sizeof(Sheets) == EEPROM_SHEETS_SIZEOF, "Sizeof(Sheets) is not EEP
 | 0x0C11 3089 | uint8   | EEPROM_CHECK_FILAMENT                 | 01h 1        | ffh 255               | Check mode for filament is: __warn__              | LCD menu     | D3 Ax0c11 C1
 | ^           | ^       | ^                                     | 02h 2        | ^                     | Check mode for filament is: __strict__            | ^            | ^
 | ^           | ^       | ^                                     | 00h 0        | ^                     | Check mode for filament is: __none__              | ^            | ^
+| 0x0C10 3088 | uint8   | EEPROM_AUTO_RETRACT_ENABLED           | 01h 1        | ffh 255 -> 01h        | Auto retract after print: __enabled__             | LCD menu     | D3 Ax0c10 C1
+| ^           | ^       | ^                                     | 00h 0        | ^                     | Auto retract after print: __disabled__            | ^            | ^
+| 0x0C0F 3087 | uint8   | EEPROM_AUTO_RETRACT_DISTANCE          | 00h-feh      | ffh 255 -> 00h        | Filament currently auto-retracted by this many mm | M1705        | D3 Ax0c0f C1
 
 
 |Address begin|Bit/Type | Name                                  | Valid values | Default/FactoryReset  | Description                                       |Gcode/Function| Debug code
@@ -668,8 +671,10 @@ static Sheets * const EEPROM_Sheets_base = (Sheets*)(EEPROM_SHEETS_BASE);
 #define EEPROM_UVLO_MIN_SEGMENT_TIME_US (EEPROM_UVLO_MIN_TRAVEL_FEEDRATE-4) //uint32_t
 #define EEPROM_UVLO_MAX_JERK (EEPROM_UVLO_MIN_SEGMENT_TIME_US-4*4) // 4 x float
 #define EEPROM_CHECK_FILAMENT (EEPROM_UVLO_MAX_JERK-1) // uint8_t
+#define EEPROM_AUTO_RETRACT_ENABLED (EEPROM_CHECK_FILAMENT-1) // uint8_t
+#define EEPROM_AUTO_RETRACT_DISTANCE (EEPROM_AUTO_RETRACT_ENABLED-1) // uint8_t
 //This is supposed to point to last item to allow EEPROM overrun check. Please update when adding new items.
-#define EEPROM_LAST_ITEM EEPROM_CHECK_FILAMENT
+#define EEPROM_LAST_ITEM EEPROM_AUTO_RETRACT_DISTANCE
 // !!!!!
 // !!!!! this is end of EEPROM section ... all updates MUST BE inserted before this mark !!!!!
 // !!!!!

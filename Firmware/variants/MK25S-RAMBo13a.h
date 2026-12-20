@@ -262,6 +262,13 @@
 #define TEMP_RUNAWAY_EXTRUDER_HYSTERESIS 15
 #define TEMP_RUNAWAY_EXTRUDER_TIMEOUT 45
 
+// Auto retract after print (M1705, see auto_retract.h): pull the filament back from the nozzle when a
+// print finishes or is stopped, push it back before the next extrusion. Can be switched off in Settings.
+#define AUTO_RETRACT
+#define AUTO_RETRACT_LENGTH 8                // [mm] keeps the tip inside the hot zone of the V6-style hotend
+#define AUTO_RETRACT_FEEDRATE 35             // [mm/s] retract
+#define AUTO_RETRACT_DERETRACT_FEEDRATE 20   // [mm/s] push back before the next print
+
 /*------------------------------------
  HOST FEATURES
  *------------------------------------*/

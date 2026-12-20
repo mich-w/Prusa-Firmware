@@ -46,6 +46,7 @@
 #include "Prusa_farm.h"
 
 #include "power_panic.h"
+#include "auto_retract.h"
 
 static void lcd_sd_updir();
 static void lcd_mesh_bed_leveling_settings();
@@ -2457,6 +2458,10 @@ void lcd_move_e()
 			refresh_cmd_timeout();
 			if (! planner_queue_full())
 			{
+				if (lcd_encoder > 0) {
+					// push back an auto retract first, so the user sees filament come out right away
+					current_position[E_AXIS] += auto_retract_take_for_manual_extrusion();
+				}
 				current_position[E_AXIS] += lcd_encoder;
 				lcd_encoder = 0;
 				plan_buffer_line_curposXYZE(manual_feedrate[E_AXIS] / 60);
@@ -4521,6 +4526,11 @@ static void lcd_settings_menu()
     //! Enables/disables the bed heating while heating the nozzle for loading/unloading filament
     MENU_ITEM_TOGGLE_P(_N("HBed on load"), eeprom_read_byte((uint8_t *)EEPROM_HEAT_BED_ON_LOAD_FILAMENT) ? _T(MSG_YES) : _T(MSG_NO), lcd_heat_bed_on_load_toggle); ////MSG_HEAT_BED_ON_LOAD c=12
 
+#ifdef AUTO_RETRACT
+    //! Retract the filament from the nozzle after a print (M1705)
+    MENU_ITEM_TOGGLE_P(_N("Auto retract"), auto_retract_enabled() ? _T(MSG_ON) : _T(MSG_OFF), auto_retract_toggle);
+#endif
+
 	if (farm_mode)
 	{
 		MENU_ITEM_FUNCTION_P(PSTR("Disable farm mode"), lcd_disable_farm_mode);
@@ -4908,6 +4918,7 @@ void unload_filament(float unloadLength)
         plan_buffer_line_curposXYZE(FILAMENT_CHANGE_UNLOAD_FEEDRATE);
         st_synchronize();
     }
+    auto_retract_clear(); // the filament is out of the hotend now
 
 	lcd_display_message_fullscreen_P(_T(MSG_PULL_OUT_FILAMENT));
 
@@ -5693,6 +5704,11 @@ void lcd_print_stop_finish()
     // Retract filament to prevent oozing
     retract_for_ooze_prevention();
     #endif //COMMUNITY_PREVENT_OOZE
+
+#ifdef AUTO_RETRACT
+    // skips itself on a thermal error or when the nozzle has already cooled down (e.g. stopped while paused)
+    auto_retract_maybe_retract();
+#endif
 
     // did we come here from a thermal error?
     if(get_temp_error()) {

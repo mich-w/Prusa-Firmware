@@ -9,6 +9,7 @@
 #include "language.h"
 #include "stopwatch.h"
 #include "power_panic.h"
+#include "auto_retract.h"
 
 // Reserve BUFSIZE lines of length MAX_CMD_SIZE plus CMDBUFFER_RESERVE_FRONT.
 char cmdbuffer[BUFSIZE * (MAX_CMD_SIZE + 1) + CMDBUFFER_RESERVE_FRONT];
@@ -674,6 +675,12 @@ void get_command()
           lcd_setstatus(time);
 #endif //SHOW_FILENAME_AFTER_FINISH
           card.printingHasFinished();
+#ifdef AUTO_RETRACT
+          if (!card.sdprinting) {
+              // whole print done (not just a sub-file): pull the filament out of the nozzle
+              enquecommand_P(PSTR("M1705"));
+          }
+#endif
           card.checkautostart(true);
 
           if (farm_mode)

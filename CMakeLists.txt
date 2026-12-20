@@ -203,6 +203,7 @@ endif()
 #
 set(FW_SOURCES
     adc.cpp
+    auto_retract.cpp
     backlight.cpp
     BlinkM.cpp
     bootapp.c

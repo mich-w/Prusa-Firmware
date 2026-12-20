@@ -120,6 +120,7 @@
 #include "sound.h"
 
 #include "cmdqueue.h"
+#include "auto_retract.h"
 
 //filament types
 #define FILAMENT_DEFAULT 0
@@ -1403,6 +1404,9 @@ void setup()
 #endif //DEBUG_SD_SPEED_TEST
 
     eeprom_init();
+#ifdef AUTO_RETRACT
+    auto_retract_init();
+#endif
   // In the future, somewhere here would one compare the current firmware version against the firmware version stored in the EEPROM.
   // If they differ, an update procedure may need to be performed. At the end of this block, the current firmware version
   // is being written into the EEPROM, so the update procedure will be triggered only once.
@@ -3351,6 +3355,7 @@ void gcode_M701(float fastLoadLength, uint8_t mmuSlotIndex, bool raise_z_axis = 
 
         load_filament_final_feed(); // slow sequence
         st_synchronize();
+        auto_retract_clear(); // freshly loaded filament reaches the nozzle
 
         Sound_MakeCustom(50, 500, false);
 
@@ -4051,6 +4056,10 @@ void process_commands()
         uint16_t start_segment_idx = restore_interrupted_gcode();
         get_coordinates(); // For X Y Z E F
 
+        if (destination[E_AXIS] > current_position[E_AXIS]) {
+            auto_retract_maybe_deretract(); // first extrusion after an auto retract
+        }
+
 		if (total_filament_used > ((current_position[E_AXIS] - destination[E_AXIS]) * 100)) { //protection against total_filament_used overflow
 			total_filament_used = total_filament_used + ((destination[E_AXIS] - current_position[E_AXIS]) * 100);
 		}
@@ -4107,6 +4116,9 @@ void process_commands()
 #ifdef SF_ARC_FIX
         relative_mode=relative_mode_backup;
 #endif
+        if (destination[E_AXIS] > current_position[E_AXIS]) {
+            auto_retract_maybe_deretract(); // first extrusion after an auto retract
+        }
 
         offset[0] = code_seen('I') ? code_value() : 0.f;
         offset[1] = code_seen('J') ? code_value() : 0.f;
@@ -8162,6 +8174,23 @@ void process_commands()
     MMU2::mmu2.Status();
     }
     break;
+
+#ifdef AUTO_RETRACT
+    /*!
+    ### M1705 - Auto retract
+    Retract the filament from the nozzle (by AUTO_RETRACT_LENGTH) to prevent oozing while idle.
+    It is pushed back automatically before the next extrusion. Runs automatically when an SD print
+    finishes or a print is stopped from the LCD; for host prints, add it to the end G-code before
+    `M104 S0`. Does nothing when disabled in Settings, already retracted, the nozzle is below
+    EXTRUDE_MINTEMP or the MMU is enabled. Same G-code as in Prusa-Firmware-Buddy.
+    #### Usage
+
+        M1705
+    */
+    case 1705:
+        auto_retract_maybe_retract();
+        break;
+#endif //AUTO_RETRACT
 
     /*!
     #### End of M-Commands
