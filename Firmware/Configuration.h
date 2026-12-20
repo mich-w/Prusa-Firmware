@@ -38,6 +38,16 @@ extern const char _sPrinterMmuName[] PROGMEM;
     #define FW_VERSION_FULL STR(FW_MAJOR) "." STR(FW_MINOR) "." STR(FW_REVISION) "-" STR(FW_FLAVOR) "" STR(FW_FLAVERSION) "+" STR(FW_COMMITNR)
 #endif
 
+// Custom build tag (CMake option FW_CUSTOM_TAG), e.g. "M1" -> "3.14.1.M1". Display only: shown on the
+// boot screen and in the Support menu. M115, M862.4, "PRUSA Fir" and the version stored in EEPROM keep
+// the plain version, so slicer/host version checks and parsing behave exactly as with stock firmware.
+#ifdef FW_CUSTOM_TAG
+    #define FW_VERSION_DISPLAY FW_VERSION "." FW_CUSTOM_TAG
+#else
+    #define FW_VERSION_DISPLAY FW_VERSION
+#endif
+#define FW_VERSION_FULL_DISPLAY FW_VERSION_DISPLAY "-" STR(FW_COMMITNR)
+
 // The full version string and repository source are set via cmake
 #ifndef CMAKE_CONTROL
 #define FW_COMMIT_HASH_LENGTH 1

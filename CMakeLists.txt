@@ -31,6 +31,13 @@ set(PROJECT_REPOSITORY
     CACHE STRING "Repository string to be shown on the info screen in settings."
     )
 
+set(FW_CUSTOM_TAG
+    "M1"
+    CACHE
+      STRING
+      "Custom build tag shown on the printer display and in hex file names (3.14.1.<tag>). Empty = none."
+    )
+
 set(CUSTOM_COMPILE_OPTIONS
     ""
     CACHE STRING "Allows adding custom C/C++ flags"
@@ -111,6 +118,9 @@ if(CMAKE_MATCH_1 AND CMAKE_MATCH_2)
 endif()
 if(CMAKE_MATCH_4 AND CMAKE_MATCH_5)
   set (FN_VERSION_SUFFIX "${FN_VERSION_SUFFIX}-${CMAKE_MATCH_4}${CMAKE_MATCH_5}")
+endif()
+if(FW_CUSTOM_TAG)
+  set(FN_VERSION_SUFFIX "${FN_VERSION_SUFFIX}.${FW_CUSTOM_TAG}")
 endif()
 if(CMAKE_MATCH_6 AND PROJECT_VERSION_HASH)
   set(FN_VERSION_DEBUG_SUFFIX "${FN_VERSION_SUFFIX}+${CMAKE_MATCH_6}_${PROJECT_VERSION_HASH}")
@@ -409,6 +419,9 @@ function(add_base_binary variant_name)
             FW_REVISION=${PROJECT_VERSION_REV}
             FW_COMMITNR=${PROJECT_VERSION_COMMIT}
     )
+    if(FW_CUSTOM_TAG)
+        target_compile_definitions(${variant_name} PRIVATE FW_CUSTOM_TAG="${FW_CUSTOM_TAG}")
+    endif()
     if(NOT PROJECT_VERSION_FLV STREQUAL "RELEASED")
         target_compile_definitions(
         ${variant_name}
